@@ -4,6 +4,27 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Secured by AgentShield](https://ritualdev.in/badges/secured-by-agentshield.svg)](https://ritualdev.in)
 
+### Zero-Friction 30-Second CI Quickstart
+
+```yaml
+- uses: RitualDev-Lab/ritualdev-enterprise-defense@v1
+```
+
+<p align="center">
+  <img src="assets/demo.gif" alt="RitualDev Enterprise Defense Gate Demo" width="820" />
+</p>
+
+> 7-second terminal demo (see [`assets/demo.tape`](assets/demo.tape)): Single-action PR security gate executing sandbox checks, WebSecAuditor AST scans, and SARIF upload.
+
+### Hard Benchmarks: Before vs After
+
+| CI Security Pipeline | Ad-Hoc Scripts (3–4 Jobs) | With `ritualdev-enterprise-defense` | Improvement |
+| :--- | :---: | :---: | :---: |
+| **Workflow boilerplate** | Multiple manual steps | **Single YAML `uses:` block** | **< 60s setup** |
+| **Security findings format** | Unstructured stdout logs | **Standard SARIF + HTML executive audit** | **Native GitHub Code Scanning** |
+| **Supply-chain readiness** | Partial lint checks | **Sandbox + AST + secret redaction gate** | **PR merge blocked on High/Critical** |
+
+
 > Turnkey, single-action enterprise security gate for GitHub Actions. Runs AgentShield sandboxed execution, WebSecAuditor AST audits, SARIF GitHub Code Scanning upload, and executive HTML security report archiving.
 
 ---
