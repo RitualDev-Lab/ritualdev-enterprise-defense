@@ -72,10 +72,17 @@ runs:
       shell: bash
       run: |
         echo "🔒 Running '${{ inputs.test-command }}' confined inside AgentShield '${{ inputs.profile }}' container with '${{ inputs.network-policy }}' egress policy..."
+        # NOTE: GitHub runs bash with -e; disable it here so a failing test
+        # run doesn't abort the job before the security audit + SARIF
+        # upload steps (which are if: always()) can execute.
+        set +e
         npx --yes @ritualdev-lab/agentshield exec \
           --profile "${{ inputs.profile }}" \
           --network "${{ inputs.network-policy }}" \
           -- env CI=true ${{ inputs.test-command }}
+        TEST_EXIT=$?
+        set -e
+        exit $TEST_EXIT
 
     - name: WebSecAuditor Static AST Security Audit
       id: audit-step
@@ -88,13 +95,19 @@ runs:
           FAIL_FLAG="--fail-on ${{ inputs.fail-on-severity }}"
         fi
 
-        npx --yes @ritualdev-lab/web-sec-auditor audit . \
+        # GitHub's default bash runs with -e, which would kill this step
+        # before gate-status is written. Capture the auditor's exit code
+        # explicitly, then re-exit with it after recording the status.
+        set +e
+        npx --yes @ritualdev-lab/web-sec-auditor audit "$GITHUB_WORKSPACE" \
           --sarif "${{ inputs.sarif-file }}" \
           --html "${{ inputs.html-report }}" \
           $FAIL_FLAG \
-          --diff || AUDIT_EXIT=$?
+          --diff
+        AUDIT_EXIT=$?
+        set -e
 
-        if [ -z "$AUDIT_EXIT" ] || [ "$AUDIT_EXIT" -eq 0 ]; then
+        if [ "$AUDIT_EXIT" -eq 0 ]; then
           echo "gate-status=passed" >> $GITHUB_OUTPUT
           echo "✅ Security Gate Passed: Zero critical/high AST vulnerabilities found."
         else

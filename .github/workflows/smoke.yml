@@ -1,0 +1,30 @@
+name: Smoke (composite action gate logic)
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run gate smoke test (clean passes, planted secret blocks, SARIF produced)
+        run: bash tests/smoke/action-smoke.sh
+      - name: Exercise the composite action end-to-end on a fixture repo
+        uses: ./
+        with:
+          test-command: "true"
+          profile: "monitor"
+          network-policy: "loopback-only"
+          fail-on-severity: "NEVER"
+          upload-sarif: "false"
+          archive-report: "false"
