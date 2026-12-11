@@ -125,7 +125,7 @@ runs:
 
     - name: Archive Executive HTML Report
       if: always() && inputs.archive-report == 'true' && hashFiles(inputs.html-report) != ''
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: security-executive-report
         path: ${{ inputs.html-report }}
