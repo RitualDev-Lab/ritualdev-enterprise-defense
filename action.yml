@@ -72,14 +72,20 @@ runs:
       shell: bash
       run: |
         echo "🔒 Running '${{ inputs.test-command }}' confined inside AgentShield '${{ inputs.profile }}' container with '${{ inputs.network-policy }}' egress policy..."
+        EXEC_FLAGS=""
+        if [ "${{ inputs.profile }}" = "strict" ]; then
+          EXEC_FLAGS="--strict-isolation --kernel"
+        elif [ "${{ inputs.profile }}" = "balanced" ]; then
+          EXEC_FLAGS="--kernel"
+        fi
+        if [ "${{ inputs.air-gapped }}" = "true" ]; then
+          EXEC_FLAGS="$EXEC_FLAGS --air-gapped"
+        fi
         # NOTE: GitHub runs bash with -e; disable it here so a failing test
         # run doesn't abort the job before the security audit + SARIF
         # upload steps (which are if: always()) can execute.
         set +e
-        npx --yes @ritualdev-lab/agentshield exec \
-          --profile "${{ inputs.profile }}" \
-          --network "${{ inputs.network-policy }}" \
-          -- env CI=true ${{ inputs.test-command }}
+        npx --yes @ritualdev-lab/agentshield exec $EXEC_FLAGS env CI=true ${{ inputs.test-command }}
         TEST_EXIT=$?
         set -e
         exit $TEST_EXIT
@@ -118,14 +124,14 @@ runs:
 
     - name: Upload SARIF to GitHub Code Scanning
       if: always() && inputs.upload-sarif == 'true' && hashFiles(inputs.sarif-file) != ''
-      uses: github/codeql-action/upload-sarif@v3
+      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
         sarif_file: ${{ inputs.sarif-file }}
         category: ritualdev-enterprise-defense
 
     - name: Archive Executive HTML Report
       if: always() && inputs.archive-report == 'true' && hashFiles(inputs.html-report) != ''
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: security-executive-report
         path: ${{ inputs.html-report }}
